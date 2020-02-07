@@ -1,20 +1,3 @@
-/*
- * IRrecord: record and play back IR signals as a minimal 
- * An IR detector/demodulator must be connected to the input RECV_PIN.
- * An IR LED must be connected to the output PWM pin 3.
- * A button must be connected to the input BUTTON_PIN; this is the
- * send button.
- * A visible LED can be connected to STATUS_PIN to provide status.
- *
- * The logic is:
- * If the button is pressed, send the IR code.
- * If an IR code is received, record it.
- *
- * Version 0.11 September, 2009
- * Copyright 2009 Ken Shirriff
- * http://arcfn.com
- */
-
 #include <IRremote.h>
 
 #define FLIP_BIT(from,to,n) ((((n >> (31-from)) & 1) << (31-to)) | (((n >> (31-to)) & 1) << (31-from)))
@@ -33,8 +16,16 @@ struct Button {
   int lastState_;
 };
 
-const int num_buttons = 1;
-Button buttons[num_buttons] = {Button(12, 0x02A008F7)};
+const int num_buttons = 7;
+Button buttons[num_buttons] = 
+  { Button(12, 0x02A008F7)
+  , Button(11, 0x02A0807F)
+  , Button(10, 0x02A0EA15)
+  , Button(9, 0x02A00AF5)
+  , Button(8, 0x02A00EF1)
+  , Button(7, 0x02A06A95)
+  , Button(6, 0x02A0AA55)
+  };
 
 IRsend irsend;
 
@@ -47,8 +38,6 @@ void setup()
   }
 }
 
-//int lastButtonState;
-
 void loop() {
   for (int i = 0; i < num_buttons; ++i) {
     Button& button = buttons[i];
@@ -60,12 +49,7 @@ void loop() {
   
     if (buttonState) {
       Serial.println("Pressed, sending");
-      if (button.lastState_ == buttonState) {
-        // repeat
-        irsend.sendNEC(REPEAT, 32);
-      } else {
-        irsend.sendNEC(button.command_, 32); // wrong endian?
-      }
+      irsend.sendNEC(button.command_, 32);
       
       delay(50); // Wait a bit between retransmissions
     } 
